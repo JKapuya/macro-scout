@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classify, rateHall, health, key, RULES } from '../docs/score.js';
-import { HALLS, cleanDay, addDays, todayInIndiana } from '../scripts/fetch.mjs';
+import { HALLS, cleanDay, fixStart, addDays, todayInIndiana } from '../scripts/fetch.mjs';
 
 const fx = d => JSON.parse(readFileSync(new URL(`fixtures/${d}.json`, import.meta.url)));
 const oct = fx('2026-10-15'), jan = fx('2027-01-11');
@@ -57,4 +57,8 @@ test('dates follow Indiana time', () => {
 test('a spoonful of topping is not a vegetable side', () => {
   const it = { n: 'Diced Tomatoes', s: 'Tablespoon', cal: 2, p: 0, f: 0, sf: 0, na: 0, c: 0, fi: 0, as: 0 };
   assert.equal(classify(it).role, 'condiment');
+});
+test('a PM/AM typo in the hours is corrected', () => {
+  assert.equal(Date.parse(fixStart('2027-01-08T20:00:00-05:00', '2027-01-08T09:30:00-05:00')), Date.parse('2027-01-08T08:00:00-05:00'));
+  assert.equal(fixStart('2027-01-08T11:00:00-05:00', '2027-01-08T14:00:00-05:00'), '2027-01-08T11:00:00-05:00');
 });

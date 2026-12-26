@@ -36,6 +36,10 @@ function cleanItem(raw) {
   return item;
 }
 
+// Purdue sometimes types PM for AM (breakfast "8 PM to 9:30 AM"); a meal can't start after it ends.
+export const fixStart = (start, end) =>
+  Date.parse(start) > Date.parse(end) ? new Date(Date.parse(start) - 12 * 36e5).toISOString() : start;
+
 export function cleanDay(data, items) {
   const halls = {};
   for (const court of data.diningCourts) {
@@ -48,7 +52,7 @@ export function cleanDay(data, items) {
         list.push([item.itemId, st.name]);
       }
       if (m.status === 'OPEN' && list.length && m.startTime && m.endTime)
-        meals.push({ name: m.name, start: m.startTime, end: m.endTime, items: list });
+        meals.push({ name: m.name, start: fixStart(m.startTime, m.endTime), end: m.endTime, items: list });
     }
     if (meals.length) halls[court.name] = meals;
   }
@@ -93,7 +97,13 @@ async function main() {
   const anyOpen = () => Object.values(days).some(d => Object.keys(d).length);
   await loadAll(0, NEAR);
   if (failed.length === NEAR) throw new Error('Purdue feed is down; leaving the old menu in place');
-  for (let n = NEAR; n < FAR && !anyOpen(); n += 3) await loadAll(n, n + 3);
+  if (!anyOpen()) {
+    let n = NEAR;
+    for (; n < FAR && !anyOpen(); n += 3) await loadAll(n, n + 3);
+    // then fill in the week after the first open day, so reopening isn't cut short
+    const first = Object.keys(days).sort().find(d => Object.keys(days[d]).length);
+    if (first) await loadAll(n, Math.max(n, Math.round((Date.parse(first) - Date.parse(today)) / 864e5) + NEAR));
+  }
 
   const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => a < b ? -1 : 1));
   await mkdir(new URL('.', OUT), { recursive: true });
