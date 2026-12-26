@@ -30,6 +30,7 @@ export function classify(it) {
   t.lean = known && !t.fried && it.p >= 9 && share >= .4;
   if (RX.dessert.test(it.n) || (known && /\bbar$/i.test(it.n)) || (known && it.as >= 12 && it.p < 8)) t.role = 'dessert';
   else if (RX.condiment.test(it.n) && !/chicken(?!.*dip)|stir fry/i.test(it.n)) t.role = 'condiment';
+  else if (known && it.cal < 12 && it.p < 2) t.role = 'condiment'; // a spoonful of topping is not a side
   else if (known && it.p >= 9 && share >= .16 && !RX.bread.test(it.n)) t.role = 'protein';
   else if (known && it.p >= 5 && /\begg/i.test(it.n)) t.role = 'protein';
   else if (RX.bread.test(it.n)) t.role = 'bread';

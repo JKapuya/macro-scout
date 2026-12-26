@@ -54,3 +54,7 @@ test('dates follow Indiana time', () => {
   assert.equal(todayInIndiana(new Date('2026-10-15T03:30:00Z')), '2026-10-14');
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 });
+test('a spoonful of topping is not a vegetable side', () => {
+  const it = { n: 'Diced Tomatoes', s: 'Tablespoon', cal: 2, p: 0, f: 0, sf: 0, na: 0, c: 0, fi: 0, as: 0 };
+  assert.equal(classify(it).role, 'condiment');
+});
